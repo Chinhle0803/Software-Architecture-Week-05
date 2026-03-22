@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # Bài 1: Nginx - Web Server đơn giản
+  nginx-server:
+    image: nginx:latest
+    container_name: nginx_container
+    ports:
+      - "8080:80"
+
+  # Bài 2 & 3: MySQL và PHPMyAdmin
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql_container
+    environment:
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: rootpassword 
+    ports:
+      - "3306:3306"
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_container
+    environment:
+      PMA_HOST: mysql-db 
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql-db
+
+  # Bài 4: Node.js App (Sử dụng image node cơ bản)
+
+  node-app:
+    image: node:18-alpine
+    container_name: node_container
+    working_dir: /app
+    command: >
+      sh -c "npm init -y && 
+             npm install express && 
+             echo \"const express = require('express'); const app = express(); app.get('/', (req, res) => res.send('Hello from Node.js!')); app.listen(3000);\" > index.js && 
+             node index.js"
+    ports:
+      - "3000:3000"
+
+  # Bài 5: Redis
+  redis-cache:
+    image: redis:latest
+    container_name: redis_container
+    ports:
+      - "6379:6379"

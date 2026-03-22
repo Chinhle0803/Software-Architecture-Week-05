@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Service 1: Cơ sở dữ liệu MySQL
+  db_wordpress:
+    image: mysql:5.7
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_123
+      MYSQL_DATABASE: wordpress_db
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: wp_password_123
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - wp_network
+
+  # Service 2: Ứng dụng WordPress
+  wordpress_app:
+    image: wordpress:latest
+    container_name: wordpress_container
+    restart: always
+    ports:
+      - "8080:80" # Map cổng 8080 máy host vào cổng 80 của container
+    environment:
+      WORDPRESS_DB_HOST: db_wordpress:3306
+      WORDPRESS_DB_USER: wp_user
+      WORDPRESS_DB_PASSWORD: wp_password_123
+      WORDPRESS_DB_NAME: wordpress_db
+    depends_on:
+      - db_wordpress
+    networks:
+      - wp_network
+
+# Khai báo Volumes để lưu trữ dữ liệu lâu dài
+volumes:
+  db_data:
+
+# Khai báo Network tùy chỉnh để 2 container kết nối nội bộ
+networks:
+  wp_network:
+    driver: bridge
